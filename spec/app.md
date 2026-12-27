@@ -4756,6 +4756,27 @@ Each message goes in one write or notification.
 For the messages an MTU of 247 is asked.
 :::
 
+:::{rul} With an MTU under 160 the sync is not begun
+:id: RUL-msg_mtu_least_160
+:status: ruled
+:verify: required
+:tags: link_messages
+
+With an MTU granted under 160 the sync is not begun, and fails saying so: the longest message the app sends, the
+charging curve's 157 bytes ({need}`RUL-msg_06_curve`), must go in one write ({need}`RUL-msg_one_write_each`).
+:::
+
+:::{rul} An answer shorter than its kind's fixed part fails the sync
+:id: RUL-msg_short_answer_fails
+:status: ruled
+:verify: required
+:tags: link_messages
+
+A message from the X1 that is empty, or shorter than the fixed part of its kind, ends the sync as failed, and the sync
+log says which kind came in how many bytes. The fixed parts: `81` 36 bytes, `82` 3, `86` and `87` 4. The battery log's
+`85` is not judged so: a damaged one is answered with a receipt ({need}`RUL-msg_05_log_receipt`).
+:::
+
 :::{rul} Version 4 of the protocol, and no other, is spoken
 :id: RUL-msg_version_4_only
 :status: ruled

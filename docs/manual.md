@@ -1,6 +1,6 @@
 # The manual
 
-For the SenseCAP MeshTracker X1 with this firmware, and the app **MeshTracker X1 Sync** (**X1 Sync** under its icon), release 2.0.3.
+For the SenseCAP MeshTracker X1 with this firmware, and the app **MeshTracker X1 Sync** (**X1 Sync** under its icon), release 2.0.4.
 
 - [Installing](#installing)
 - [Everyday use](#everyday-use)
@@ -201,6 +201,8 @@ that it still works, but its first position may take minutes. So before a trip w
 ## The morning start
 
 Tick **Morning start** in the app, set a time and for how many days. The X1 then switches itself on each day at that time, vibrates once, long, and logs.
+
+It is made for a trip. At its start you know how many days it lasts, and the morning rush is when switching the logger on is forgotten: set once, the X1 starts by itself every morning. The number of days is its end, so the X1 does not go on starting, and run its battery flat, once you are home.
 
 - A change reaches the X1 **at its next sync**. The card says so until then.
 - It keeps to the phone's local time, also through a change to or from summer time. After a journey to another time zone it follows once the X1 has synced there.

@@ -151,6 +151,43 @@ class PushTest {
         assertEquals("The X1 refused the sync: its firmware and this app do not understand each other. Update both to the latest release.", Failure.of(e).notice)
     }
 
+    // TST-short_answers_fail: An empty notification, an 81 of 35 bytes, an 82 of 2, and an 86 and an 87 of 3 each fail the push in words naming the kind and its bytes, and an 81 of 36 goes on. Verifies RUL-msg_short_answer_fails.
+    @Test fun anAnswerCutShortFailsThePush() {
+        fun words(e: Throwable) = Failure.of(e).detail
+        fun first(m: ByteArray) = object : Link {
+            override val mtu = 247
+            override suspend fun write(b: ByteArray, answered: Boolean) {}
+            override suspend fun next(ms: Long) = m
+        }
+        assertEquals("an empty answer from the X1", words(assertThrows(IOException::class.java) { push(first(ByteArray(0))) }))
+        assertEquals("an answer cut short: 81 in 1 bytes, not 36", words(assertThrows(IOException::class.java) { push(first(bytes(0x81))) }))
+        assertEquals("an answer cut short: 81 in 35 bytes, not 36", words(assertThrows(IOException::class.java) { push(first(ByteArray(35).also { it[0] = 0x81.toByte() })) }))
+        assertEquals("an answer cut short: 82 in 2 bytes, not 3", words(assertThrows(IOException::class.java) { push(first(bytes(0x82, 0))) }))
+        assertEquals("an answer cut short: 86 in 3 bytes, not 4", words(assertThrows(IOException::class.java) { push(Scripted(onTable = { listOf(bytes(0x86, 0, 9)) }) { listOf(done) }, Side(table)) }))
+        assertEquals("an answer cut short: 87 in 3 bytes, not 4", words(assertThrows(IOException::class.java) { push(Scripted(onCurve = { listOf(bytes(0x87, 0, 9)) }) { listOf(done) }, Side(curve = byteArrayOf(6, 0, 0))) }))
+        assertTrue(push(Scripted { listOf(done) }).record.ok) // the scripted 81 is 36 bytes
+        assertEquals(36, X1Log.AT + 10)
+    }
+
+    // TST-least_mtu: At MTU 159 nothing is written and the push fails as too small, at 160 it goes; the header at its longest, the table at its longest and the curve each fit a write at 160. Verifies RUL-msg_mtu_least_160.
+    @Test fun underTheLeastMtuNothingIsWritten() {
+        class At(override val mtu: Int) : Link {
+            val s = Scripted { listOf(done) }
+            override suspend fun write(b: ByteArray, answered: Boolean) = s.write(b, answered)
+            override suspend fun next(ms: Long) = s.next(ms)
+        }
+        val under = At(159)
+        assertEquals("MTU 159: too small", assertThrows(IOException::class.java) { push(under) }.message)
+        assertTrue(under.s.order.isEmpty())
+        assertTrue(push(At(160)).record.ok)
+        val room = X1.LEAST_MTU - 3
+        val curve = ChargingCurve(DoubleArray(ChargingCurve.STRETCHES) { 100.0 }, List(ChargingCurve.POINTS) { null }, BooleanArray(ChargingCurve.STRETCHES) { true })
+        assertEquals(157, curve.message().size)
+        assertTrue(curve.message().size <= room)
+        assertTrue(X1.HEADER_ROOM <= room)
+        assertTrue(7 + Curve.MAX_STEPS + 2 + 2 <= room) // `04` with the 128 points the X1 takes
+    }
+
     // The time and the place ride in the header: written, they were sent, whatever came of the push after it.
     // TST-what_a_failed_push_sent: A sync that failed after its header was written says the time and the place were sent, one with no place says so, and one that failed before or at the header says neither was sent. Verifies RUL-app_last_push_time_place.
     @Test fun whatAFailedPushSent() {

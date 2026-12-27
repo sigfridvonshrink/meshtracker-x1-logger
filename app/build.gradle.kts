@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.sigfridvonshrink.meshtrackerx1sync"
         minSdk = 36 // Android 16: the companion-device presence API
         targetSdk = 36
-        versionCode = 17
-        versionName = "2.0.3"
+        versionCode = 18
+        versionName = "2.0.4"
     }
     // A release's own key, from the environment (.github/workflows/release.yml); without it the computer's test key, so that anybody's
     // build can be installed.

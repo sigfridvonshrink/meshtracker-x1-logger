@@ -1,0 +1,2 @@
+A message from the X1 that arrives cut short now fails the sync with a plain reason.
+The manual says what the morning start is for.

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.sigfridvonshrink.meshtrackerx1sync
 
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
@@ -18,6 +19,8 @@ object X1 {
     const val VERSION = 4
     const val MTU = 247
     const val MAX_CHUNK = 238 // a write carries MTU - 3 bytes; 6 of them the data message's own header
+    // The least MTU a push is begun with: the longest message the phone writes whole, the charging curve's 157 bytes, in one write (RUL-msg_mtu_least_160).
+    const val LEAST_MTU = 160
     const val HEADER_ROOM = 14 + 13 * 3 + 7 + 6 + 1 + 6
 
     const val WANT = 0x81
@@ -120,6 +123,21 @@ object Messages {
         b.put(leave.toByte())
         b.putShort(held.first.toShort()).putInt(held.second.toInt())
         return b.array()
+    }
+
+    // A message from the X1 as it came, if it is as long as its kind's fixed part; else the push fails, in words (RUL-msg_short_answer_fails).
+    // The battery log's `85` is not judged here: a damaged one is answered with a receipt (LogReceiver). A kind not known is passed, to be ignored.
+    fun whole(m: ByteArray): ByteArray {
+        if (m.isEmpty()) throw IOException("an empty answer from the X1")
+        val type = m[0].toInt() and 0xff
+        val least = when (type) {
+            X1.WANT -> X1Log.AT + 10
+            X1.RESULT_MSG -> 3
+            X1.TABLE_RECEIPT, X1.CURVE_RECEIPT -> 4
+            else -> 1
+        }
+        if (m.size < least) throw IOException("an answer cut short: %02X in %d bytes, not %d".format(type, m.size, least))
+        return m
     }
 
     // `81`'s flags byte.

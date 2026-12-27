@@ -73,7 +73,8 @@ Both work only over an encrypted link from a PIN pairing. Neither can be read.
 
 - Each message is one write to `push` or one notification on `result`. Its first byte is its type.
 - Numbers are **little-endian**, but for the battery log's lines (below).
-- Ask for an **MTU of 247**. A write carries MTU − 3 bytes.
+- Ask for an **MTU of 247**. A write carries MTU − 3 bytes. The X1 grants 247; a client given less than 160 cannot send the charging curve, 157 bytes, in one write, and the app does not begin a sync then.
+- A client should check each notification's length before reading it: the app fails the sync on one that is empty or shorter than its type's fixed part.
 - CRC-32 is the common one (zlib's). CRC-16 is CCITT: polynomial `1021`, start `FFFF`, no reflection, stored low byte first. CRC-8,
   in the log's lines: polynomial `07`, start `FF`, and a result of `FF` is stored as `7F`.
 

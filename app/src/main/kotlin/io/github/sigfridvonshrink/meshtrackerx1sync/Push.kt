@@ -31,17 +31,18 @@ object Push {
         gatt: Link, files: List<EpoFile>, place: Place10?, morning: MorningBlock, leave: Int, startedMillis: Long, side: BatterySide,
         now: () -> Long, onHeader: () -> Unit, onWant: (X1Battery?, X1Charge?) -> Unit,
     ): PushOutcome {
+        if (gatt.mtu < X1.LEAST_MTU) throw IOException("MTU ${gatt.mtu}: too small")
         val chunk = X1.chunkFor(gatt.mtu)
-        if (chunk < 64) throw IOException("MTU ${gatt.mtu}: too small")
+        suspend fun next(ms: Long) = Messages.whole(gatt.next(ms)) // every message in passes here
         val header = Messages.header(now(), place, files, morning, leave, side.held())
         gatt.write(header, answered = true)
         onHeader()
 
-        var m = gatt.next(10_000)
+        var m = next(10_000)
         val early = mutableMapOf<Kind, Int>()
         while (m[0].toInt() and 0xff == X1.RESULT_MSG) { // a file too big, told before what is wanted
             Kind.of(m[1].toInt())?.let { early[it] = m[2].toInt() }
-            m = gatt.next(10_000)
+            m = next(10_000)
         }
         if (m[0].toInt() and 0xff == X1.REFUSED) throw Refusal.of(m)
         if (m[0].toInt() and 0xff != X1.WANT) throw IOException("unexpected answer %02X".format(m[0]))
@@ -68,7 +69,7 @@ object Push {
                 gatt.write(Messages.data(f.kind, o, f.data, n), answered = last || i % 16 == 15)
                 o += n; i++; bytes += n
             }
-            val r = gatt.next(20_000) // the file's result, after the X1 has written it to its flash
+            val r = next(20_000) // the file's result, after the X1 has written it to its flash
             if (r[0].toInt() and 0xff == X1.RESULT_MSG) Kind.of(r[1].toInt())?.let { results[it] = r[2].toInt() }
         }
         // The table, then the curve, each answered at once; once more in this push if it was refused or no receipt came, else at the next (RUL-msg_86_sent_again, RUL-msg_87_curve_receipt).
@@ -77,9 +78,9 @@ object Push {
             withTimeout(10_000) {
                 var r: ByteArray
                 while (true) {
-                    r = gatt.next(10_000)
+                    r = next(10_000)
                     val type = r[0].toInt() and 0xff
-                    if (type == kind && r.size >= 4) break
+                    if (type == kind) break
                     if (type == X1.RESULT_MSG) Kind.of(r[1].toInt())?.let { results[it] = r[2].toInt() }
                 }
                 r
@@ -112,7 +113,7 @@ object Push {
         }
         while (true) {
             val r = try {
-                gatt.next(15_000)
+                next(15_000)
             } catch (e: Exception) {
                 if (!telling) throw e
                 cut(e)
