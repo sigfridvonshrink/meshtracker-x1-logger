@@ -143,8 +143,9 @@ one, and install the other.
 ## Documentation
 
 - **[The manual](docs/manual.md)**: how to use both, from the first flash to an export for a new phone.
-- **[What the firmware does](spec/firmware.md)** and **[what the app does](spec/app.md)**: every rule they keep, each under its own name, and the
-  Bluetooth protocol between them. They are written to be built into pages: `tools/spec-build`.
+- **[The specification](https://sigfridvonshrink.github.io/meshtracker-x1-logger/)**: what the firmware does and what the app does, every rule
+  they keep, each under its own name with the tests that hold it, and the Bluetooth protocol between them. Its sources are
+  [`spec/firmware.md`](spec/firmware.md) and [`spec/app.md`](spec/app.md), built into those pages by `tools/spec-build`.
 - **[The sync protocol](docs/protocol.md)**: everything between the phone and the X1, from the pairing to the last message. Enough to
   build another app.
 - **[The X1's hardware](docs/hardware.md)**: its pins, its receiver's commands, and what it draws. Useful for any firmware of your own.
