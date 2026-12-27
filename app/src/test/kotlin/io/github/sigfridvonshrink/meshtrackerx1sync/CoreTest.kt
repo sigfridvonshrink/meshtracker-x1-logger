@@ -251,7 +251,7 @@ class CoreTest {
         assertEquals("The pairing did not work (internal_error). Double-click the X1 on its cable, then try again.", Words.notPaired("internal_error"))
     }
 
-    // TST-wake_and_needs: The needs are Nearby devices, Notifications, approximate location and location all the time, in that order and no other; the card lists every one of them (Ui.kt, SetUpCard()). Verifies RUL-app_setup_needs, RUL-app_setup_state_in_words.
+    // TST-wake_and_needs: The needs are Nearby devices, Notifications, approximate location and location all the time, in that order and no other; the card lists every one of them (UiSetUp.kt, SetUpCard()). Verifies RUL-app_setup_needs, RUL-app_setup_state_in_words.
     @Test fun wakeAndNeeds() {
         for (s in listOf("on", "on, every advertisement", "", "off", "not paired")) assertNull(s, Words.wake(s))
         assertEquals("Background wake-up is off: allow Nearby devices", Words.wake("no scan permission"))
@@ -298,7 +298,7 @@ class CoreTest {
         assertEquals(listOf("sent", "sent, 0.1°", "none needed"), tiles(ok.copy(ok = false, files = emptyList()))) // the log alone cut short
     }
 
-    // TST-failed_look_in_words: A failed look is told by its reason in plain words followed by when it was; that the card then has the line is seen only on the phone (Ui.kt, OrbitFiles()). Verifies RUL-app_files_look_failed.
+    // TST-failed_look_in_words: A failed look is told by its reason in plain words followed by when it was; that the card then has the line is seen only on the phone (UiSync.kt, OrbitFiles()). Verifies RUL-app_files_look_failed.
     @Test fun downloadWords() {
         val no = "Unable to resolve host \"example.org\": No address associated with hostname"
         assertEquals("No network", Words.downloadProblem("$no; $no; $no"))

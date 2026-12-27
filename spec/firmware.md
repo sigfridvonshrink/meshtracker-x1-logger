@@ -3190,7 +3190,7 @@ The log that a load puts in the place of the old one has a new id.
 :id: RUL-load_written_as_live
 :status: ruled
 :verify: none
-:omit_reason: how the code is built: BatteryLog::replace and the live lines both call BatteryLog::put; seen by reading it (what it writes is tested, test_core.cpp:1243)
+:omit_reason: how the code is built: BatteryLog::replace and the live lines both call BatteryLog::put; seen by reading it (what it writes is tested, TST-log_load_taken)
 :tags: log_load
 :aliases: XL-41
 

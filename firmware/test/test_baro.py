@@ -2,7 +2,7 @@
 # Copyright 2026 sigfridvonshrink
 # SPDX-License-Identifier: Apache-2.0
 """The X1's reading of the barometer's 11 constants, against Adafruit's library (Adafruit_SPA06_003 1.0.2,
-readCoefficients) restated here: 300 random register dumps from test_core.cpp."""
+readCoefficients) restated here: 300 random register dumps from test_baro.cpp."""
 import sys
 def adafruit(d):
     def ext(v, bits): return v - (1 << bits) if v & (1 << (bits - 1)) else v

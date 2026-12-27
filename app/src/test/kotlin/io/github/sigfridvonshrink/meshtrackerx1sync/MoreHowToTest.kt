@@ -167,7 +167,7 @@ class MoreHowToTest {
         assertSays(text(blocks("The protocol")), "This is version 4. App and X1 speak no other")
     }
 
-    // TST-sync_is_the_one_word: No text of the how-to, the needs, the failures, the charge, the table or the screen's words says push, but for the how-to's one naming of the characteristic (the words written in Ui.kt and Notify.kt are seen on the phone only). Verifies RUL-app_one_word_sync.
+    // TST-sync_is_the_one_word: No text of the how-to, the needs, the failures, the charge, the table or the screen's words says push, but for the how-to's one naming of the characteristic (the words written in the Ui files and Notify.kt are seen on the phone only). Verifies RUL-app_one_word_sync.
     @Test fun syncIsTheOneWord() {
         val push = Regex("push", RegexOption.IGNORE_CASE)
         val howTo = HowTo.sections.flatMap { s -> listOf(s.title) + s.blocks.map { said(it) } }
