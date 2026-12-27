@@ -1,0 +1,18 @@
+__pycache__/
+dist/
+firmware/.pio/
+firmware/out/
+app/.gradle/
+app/build/
+app/local.properties
+*.keystore
+*.jks
+*.p12
+# a track is somebody's whereabouts: never in the repository
+*.nmea
+*.gpx
+*.x1log
+X1_battery.csv
+spec/.venv/
+spec/_build/
+spec/_generated/

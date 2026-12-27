@@ -1,0 +1,19 @@
+MeshTracker X1 Sync is the companion of the MeshTracker X1 logger: a firmware that turns Seeed Studio's SenseCAP MeshTracker X1 into a GPS logger, one position a second, all day. The app is of no use without an X1 running that firmware. The firmware, and the manual for both, are in the app's source repository.
+
+The app is there so that the X1 finds its position in seconds instead of minutes. Whenever the X1 is switched on near the phone, the app sends it the satellites' orbits for the next days, the time and a rough place, and takes back the battery's log. There is nothing to press: the X1 calls, the app answers.
+
+It also:
+
+* shows the available logging hours, normal and adjusted downwards for the forecast cold
+* learns your X1's battery from its log, and shows how it ages
+* can remind you to unplug the X1 at 80 %, which is kinder to the battery
+* can set the X1 to start by itself in the morning, for the next days
+* exports the battery logs, and loads them back on a new phone
+
+Your tracks never go over Bluetooth: they leave the X1 by its cable only. The app records no track.
+
+What leaves the phone: requests for the orbit files, to MediaTek's server, with no place in them; and the phone's place, rounded to about 10 km, to Open-Meteo for the temperature forecast. The same rounded place goes to the X1 over Bluetooth. No account, no advertising, no analytics.
+
+Needs Android 16 or higher.
+
+Not made or endorsed by Seeed Studio, Meshtastic, MediaTek or Quectel.

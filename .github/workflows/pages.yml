@@ -1,0 +1,46 @@
+name: pages
+
+# The specification (spec/) built into pages and published on GitHub Pages, at every change of main. The repository's
+# Pages setting must have "GitHub Actions" as its source.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # git, started by the checkout, has advice on the first branch's name unless it is told one
+      - run: git config --global init.defaultBranch main
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build the specification
+        run: |
+          python -m venv spec/.venv
+          spec/.venv/bin/pip install -r spec/requirements.txt
+          tools/spec-build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: spec/_build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

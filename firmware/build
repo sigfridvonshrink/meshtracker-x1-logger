@@ -1,0 +1,13 @@
+#!/bin/sh
+# Copyright 2026 sigfridvonshrink
+# SPDX-License-Identifier: Apache-2.0
+# Builds x1-logger-<version>.uf2 and leaves it in out/. The toolchain is fetched into ~/.platformio on the first run.
+# Nothing is sent to the device: it is flashed by copying the .uf2 onto the bootloader's drive (docs/hardware.md).
+set -eu
+cd "$(dirname "$0")"
+PIO=${PIO:-"uvx --from platformio==6.2.0 pio"}
+rm -f .pio/build/x1/firmware.hex .pio/build/x1-logger-*.uf2 # the .uf2 is made from a fresh .hex
+$PIO run -e x1
+mkdir -p out
+cp .pio/build/x1-logger-*.uf2 out/
+ls -l out

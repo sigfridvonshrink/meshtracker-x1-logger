@@ -1,0 +1,29 @@
+meshtracker-x1-logger
+Copyright 2026 sigfridvonshrink
+
+Licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+------------------------------------------------------------------------
+Third-party components
+------------------------------------------------------------------------
+
+Included here:
+- Gradle's wrapper (app/gradlew, app/gradlew.bat, app/gradle/wrapper/), Apache License 2.0.
+- firmware/x1_logger.ld follows the linker scripts of Adafruit's nRF52 Arduino core.
+
+Fetched when the firmware is built, and part of the file it makes:
+- Adafruit's Arduino core for nRF52, in the version the Meshtastic project keeps, LGPL-2.1-or-later.
+- Its libraries Bluefruit52Lib, Adafruit_TinyUSB_Arduino and Adafruit_nRFCrypto, MIT License; FreeRTOS, MIT License; Nordic
+  Semiconductor's nrfx, BSD 3-Clause License.
+- Arm's CryptoCell 310 library, for the secure pairing: object code, not open source, under Arm's licence, licenses/arm-cryptocell.txt.
+- Nordic Semiconductor's SoftDevice header files, under licenses/nordic-softdevice-headers.txt. The SoftDevice itself is not in the file: it is on the X1.
+
+Fetched when the app is built: AndroidX, Jetpack Compose and the Kotlin standard library, Apache License 2.0.
+
+The app downloads predicted satellite orbits from MediaTek's server, and weather data by Open-Meteo.com, licensed CC BY 4.0.
+
+The board's pins were taken from the published sources of Meshtastic and MeshCore. The table of Seeed's in tools/battery-graph.py is
+the one in Meshtastic's firmware for this board.
+
+SenseCAP and Seeed Studio, Meshtastic, Android and the other names used here belong to their owners. This project is not connected
+with any of them.

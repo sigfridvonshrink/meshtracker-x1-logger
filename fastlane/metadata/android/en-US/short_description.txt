@@ -1,0 +1,1 @@
+Gives the SenseCAP MeshTracker X1 GPS logger its orbits, and shows its battery

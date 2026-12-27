@@ -1,0 +1,65 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      # git, started by the checkout, has advice on the first branch's name unless it is told one
+      - run: git config --global init.defaultBranch main
+      - uses: actions/checkout@v7
+      # No private word, such as a contributor's real name, in any tracked file. The words are a repository secret, never written here;
+      # with the secret unset nothing is checked.
+      - name: Check no private word is tracked
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+        run: python3 .githooks/check_private_words.py --tree
+      - name: Install the tests' tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mtools dosfstools
+      - name: The firmware and the app hold the same battery curves
+        run: python3 tools/test_charge_curve.py
+      - name: The firmware's tests
+        run: make -C firmware/test
+      - uses: astral-sh/setup-uv@v7
+      - name: Build the firmware
+        run: firmware/build
+
+  # The specification (spec/): the build fails on any warning -- a rule named in a comment or by a test that does not exist,
+  # a rule that must be verified and no test verifies -- and the committed spec/needs.json must be what the build writes.
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      # git, started by the checkout, has advice on the first branch's name unless it is told one
+      - run: git config --global init.defaultBranch main
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build the specification
+        run: |
+          python -m venv spec/.venv
+          spec/.venv/bin/pip install -r spec/requirements.txt
+          tools/spec-build
+      - name: spec/needs.json is up to date
+        run: git diff --exit-code spec/needs.json
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      # git, started by the checkout, has advice on the first branch's name unless it is told one
+      - run: git config --global init.defaultBranch main
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: The app's tests and build
+        working-directory: app
+        run: ./gradlew testDebugUnitTest assembleDebug

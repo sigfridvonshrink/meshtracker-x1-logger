@@ -1,0 +1,66 @@
+#!/bin/sh
+# Copyright 2026 sigfridvonshrink
+# SPDX-License-Identifier: Apache-2.0
+# Builds everything into dist/: the X1's firmware (.uf2) and the app (.apk). `./build-all --test` runs all the tests first.
+# What is missing on this computer is said before anything is built. Nothing is sent to an X1 or a phone.
+set -eu
+cd "$(dirname "$0")"
+
+test=no
+case "${1:-}" in
+"") ;;
+--test) test=yes ;;
+*) echo "usage: ./build-all [--test]" >&2; exit 2 ;;
+esac
+
+missing=
+need() { missing="$missing
+  - $1"; }
+
+[ -n "${PIO:-}" ] || command -v uvx >/dev/null 2>&1 || need "uv, which fetches what the firmware needs: https://docs.astral.sh/uv/getting-started/installation/"
+
+java=java
+[ -z "${JAVA_HOME:-}" ] || java=$JAVA_HOME/bin/java
+version=$("$java" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -1) || version=
+[ "${version:-0}" -ge 21 ] || need "a Java JDK, 21 or newer: https://adoptium.net/ (if you have one, set JAVA_HOME to its folder)"
+
+if [ -z "${ANDROID_HOME:-}" ]; then
+    for d in "$HOME/Android/Sdk" "$HOME/Library/Android/sdk" /usr/local/lib/android/sdk; do
+        [ ! -d "$d" ] || { ANDROID_HOME=$d; break; }
+    done
+fi
+if [ -d "${ANDROID_HOME:-/nonexistent}" ]; then
+    export ANDROID_HOME
+    # Gradle fetches the platform and the build tools itself once Google's licences are accepted.
+    [ -d "$ANDROID_HOME/platforms/android-36" ] || [ -d "$ANDROID_HOME/licenses" ] ||
+        need "the Android SDK's licences accepted: run $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses"
+else
+    need "the Android SDK's command-line tools: https://developer.android.com/studio#command-line-tools-only
+    (set ANDROID_HOME to its folder, then run its sdkmanager --licenses)"
+fi
+
+if [ "$test" = yes ]; then
+    for c in python3 make g++ mcopy; do command -v $c >/dev/null 2>&1 || need "$c, for the tests (mcopy is in the package mtools)"; done
+    [ -x /sbin/fsck.fat ] || need "fsck.fat, for the tests (in the package dosfstools)"
+fi
+if [ -n "$missing" ]; then
+    echo "Missing on this computer:$missing" >&2
+    exit 1
+fi
+
+if [ "$test" = yes ]; then
+    python3 tools/test_charge_curve.py
+    make -C firmware/test
+    (cd app && ./gradlew --console=plain testDebugUnitTest)
+fi
+
+rm -rf dist
+mkdir dist
+firmware/build
+cp firmware/out/x1-logger-"$(sed -n 's/.*VERSION = "\([^"]*\)".*/\1/p' firmware/src/main.cpp)".uf2 dist/
+(cd app && ./gradlew --console=plain assembleRelease)
+cp app/build/outputs/apk/release/meshtracker-x1-sync-release.apk \
+    dist/meshtracker-x1-sync-"$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)".apk
+[ -n "${X1_KEYSTORE:-}" ] || echo "The app is signed with this computer's own test key."
+echo "Built, in dist/:"
+ls -l dist

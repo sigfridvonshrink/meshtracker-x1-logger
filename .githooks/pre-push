@@ -1,0 +1,29 @@
+#!/bin/sh
+# Copyright 2026 sigfridvonshrink
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Before a push: only main and version tags go out, each under its own name; no private word in them; then the tests that need no Android SDK.
+refs=$(cat)
+if printf '%s\n' "$refs" | awk 'NF && !($1 == "refs/heads/main" && $3 == $1) && !($1 ~ /^refs\/tags\/v/ && $3 == $1) { bad = 1 } END { exit !bad }'; then
+    echo "pre-push: only main and version tags (v*) are pushed; push aborted." >&2
+    exit 1
+fi
+if ! printf '%s\n' "$refs" | python3 .githooks/check_private_words.py --push; then
+    echo "pre-push: a private word is in what would be pushed; push aborted." >&2
+    exit 1
+fi
+if ! { python3 tools/test_charge_curve.py && make -C firmware/test; }; then
+    echo "pre-push: the tests failed; push aborted." >&2
+    exit 1
+fi
