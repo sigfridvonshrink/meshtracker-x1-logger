@@ -25,7 +25,7 @@ object HowTo {
             para("The X1 records one position a second and keeps it on itself. This app gives it what it needs to start fast: " +
                 "the satellites' orbits, the time and a rough place. There is nothing to press for that in the app: the X1 calls, the app answers."),
             item("1. Pair", "Plug the X1 into a computer and switch it on. On its USB drive, X1 LOGGER, an empty file has the PIN in its name: " +
-                "X1_PIN_ and six digits. Double-click the X1, tap Pair in the app, choose the X1, and type the PIN when Android asks. " +
+                "X1_PIN_ and six digits. Double-click the X1, tap Pair in the app, choose the X1, and type the PIN when Android asks, in a window or a notification. " +
                 "The PIN is new at every start of the X1 and after every pairing tried: after a wrong one, read it again, as the file's name has changed. " +
                 "The app says so when a pairing is not finished, and asks for the PIN again."),
             item("2. Allow what it needs", "The app's Set-up card lists what is still missing, and goes when nothing is."),
@@ -39,7 +39,8 @@ object HowTo {
                 "It syncs as it does; if the phone was away, plug the X1 in near it. The app works out the battery table by itself, " +
                 "and the X1 has it at the next sync."),
             para("The X1 keeps one phone: another phone paired with the PIN replaces the one before. " +
-                "⋮ → Unpair the X1 also removes it from the phone's Bluetooth settings."),
+                "While the one before is near, it answers the X1 first and the new one cannot pair: unpair the X1 there. " +
+                "⋮ → Unpair the X1 also removes it from the phone's Bluetooth settings; before Android 16 it cannot, and asks you to forget the X1 there."),
             para("Unpairing makes the app forget which orbits the X1 holds and when it last synced; the next sync brings both back. " +
                 "The battery log, the battery table, the charges and the sync log stay on the phone. The app keeps them apart for each X1: " +
                 "pair the same one again, even after another, and it goes on with its own. A new X1 starts empty."),
@@ -133,6 +134,7 @@ object HowTo {
             para("The X1 flashes red for 3 s. The phone shows a notification that says what happened and what to do, and the sync log a line with \"!\"."),
             item("The X1 did not answer in time, or the link was lost", "Double-click the X1 to try again."),
             item("The phone is no longer paired with the X1", "Unpair in the app, then pair again with the PIN."),
+            item("No sync after a Force stop of the app", "Open the app once. Android starts nothing of an app stopped in its settings until then; swiping the app away is not that."),
             item("The X1 refused the sync", "If its firmware or the app is too old for the other, the message says which to update. Otherwise double-click the X1 to try again."),
             para("The X1 takes a set of orbits whole or not at all, so it still has the one from before. " +
                 "If only the battery log was cut short, that too shows \"!\" and a notification, but the orbits stay taken: what came of the log is kept, and the next sync goes on from there."),

@@ -240,6 +240,17 @@ class CoreTest {
         }
     }
 
+    // TST-radio_not_the_switch: switched off with the low-energy side running, the X1 can still be reached; only with both off it cannot. Verifies RUL-app_goes_by_low_energy_not_switch.
+    @Test fun theSwitchOffIsNotTheRadioOff() {
+        assertEquals(Radio.ON, Radio.of(switchedOn = true, lowEnergy = true))
+        assertEquals(Radio.LOW_ENERGY, Radio.of(switchedOn = false, lowEnergy = true))
+        assertEquals(Radio.OFF, Radio.of(switchedOn = false, lowEnergy = false))
+        assertTrue(Radio.LOW_ENERGY.reachesX1); assertTrue(Radio.ON.reachesX1); assertFalse(Radio.OFF.reachesX1)
+        assertNull(Words.wake("low energy only")) // the app's own scan refused there, Android's watching goes on
+        assertEquals("Background wake-up is off: Bluetooth is off", Words.wake("Bluetooth off"))
+        assertNotNull(Words.wake("refused by Android"))
+    }
+
     @Test fun pairingStates() {
         assertEquals(Pairing.NONE, Pairing.of(associated = false, nearby = true, bluetoothOn = true, bonded = false))
         assertEquals(Pairing.PAIRED, Pairing.of(true, true, true, true))

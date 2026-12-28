@@ -28,7 +28,9 @@ internal fun PairCard(note: String?, onPair: () -> Unit) = InfoCard(
     "1. Plug the X1 into a computer and switch it on.\n" +
         "2. Read its PIN: the six digits in the name of the X1_PIN file on its USB drive. It is new at every start " +
         "and after every pairing tried.\n" +
-        "3. Double-click the X1 (it shows itself for 60 s), tap Pair here and choose it; type the PIN when Android asks.",
+        "3. Double-click the X1 (it shows itself for 60 s), tap Pair here and choose it; type the PIN when Android asks, " +
+        "in a window or a notification.\n" +
+        "A phone paired with this X1 before answers it first: unpair it there.",
 ) {
     Note(note)
     Button(onClick = onPair, modifier = Modifier.padding(top = 8.dp)) { Text("Pair") }
@@ -54,7 +56,7 @@ internal fun UnpairDialog(onUnpair: () -> Unit, onClose: () -> Unit) = AlertDial
     title = { Text("Unpair the X1?") },
     text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("The app forgets which orbits the X1 holds, when it was last seen and synced, and which battery table and charging curve it uses. The pairing goes from the phone's Bluetooth settings too.")
+            Text("The app forgets which orbits the X1 holds, when it was last seen and synced, and which battery table and charging curve it uses. ${Words.unpairBond(Words.REMOVES_BOND)}")
             Text("The battery log, the charges and the sync log stay on the phone: the same X1 paired again finds them.")
             Text("Pairing again takes the X1's cable, a computer and a new PIN.")
         }

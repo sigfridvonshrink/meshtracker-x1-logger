@@ -14,6 +14,6 @@ Your tracks never go over Bluetooth: they leave the X1 by its cable only. The ap
 
 What leaves the phone: requests for the orbit files, to MediaTek's server, with no place in them; and the phone's place, rounded to about 10 km, to Open-Meteo for the temperature forecast. The same rounded place goes to the X1 over Bluetooth. No account, no advertising, no analytics.
 
-Needs Android 16 or higher.
+Needs Android 13 or higher.
 
 Not made or endorsed by Seeed Studio, Meshtastic, MediaTek or Quectel.

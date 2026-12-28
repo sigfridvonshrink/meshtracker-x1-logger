@@ -99,8 +99,24 @@ object Format {
 }
 
 // The X1 and this phone (RUL-app_x1_pairing_state, RUL-app_pairing_not_finished): associated is not yet bonded — a PIN refused or never typed, or the bond removed in
-// Android's own settings. UNKNOWN: associated, the bond not to be read, for want of "Nearby devices" or with Bluetooth off,
+// Android's own settings. UNKNOWN: associated, the bond not to be read, for want of "Nearby devices" or with Bluetooth all off,
 // when Android calls every device not bonded.
+// What the phone's Bluetooth can do, which its switch alone does not tell (RUL-app_goes_by_low_energy_not_switch): switched off, Android may
+// keep the low-energy side running for its own scanning, and the X1 is then seen and synced as with it on.
+enum class Radio {
+    OFF, LOW_ENERGY, ON;
+
+    val reachesX1 get() = this != OFF
+
+    companion object {
+        fun of(switchedOn: Boolean, lowEnergy: Boolean) = when {
+            switchedOn -> ON
+            lowEnergy -> LOW_ENERGY
+            else -> OFF
+        }
+    }
+}
+
 enum class Pairing {
     NONE, UNFINISHED, PAIRED, UNKNOWN;
 
@@ -153,7 +169,7 @@ object Words {
 
     // The fallback wake (RUL-fallback_scan) by Scan.start's answer: null while it runs, with no X1 to look for, or not known yet.
     fun wake(scan: String): String? = when {
-        scan.startsWith("on") || scan in listOf("", "off", "not paired") -> null
+        scan.startsWith("on") || scan in listOf("", "off", "not paired", "low energy only") -> null
         scan == "no scan permission" -> "Background wake-up is off: allow Nearby devices"
         scan == "Bluetooth off" -> "Background wake-up is off: Bluetooth is off"
         else -> "Background wake-up is off: Android refused it. Close the app and open it again"
@@ -162,6 +178,10 @@ object Words {
     // Android's own watching (RUL-watching_refused_twice_told): null unless it was refused a few times in a row.
     fun watch(fails: Int): String? = if (fails < Watch.TELL_AT) null else "Android refuses to watch for the X1: only the app's scan notices it"
 
+    // Android 16 lets the app remove Android's bond with the X1; before it only the phone's Bluetooth settings can (RUL-app_unpairing_bond_before_16).
+    val REMOVES_BOND = android.os.Build.VERSION.SDK_INT >= 36
+    fun unpairBond(removes: Boolean) = if (removes) "The pairing goes from the phone's Bluetooth settings too." else UNPAIR_FORGET
+    const val UNPAIR_FORGET = "The X1 stays in the phone's Bluetooth settings: forget it there too."
     const val UNPAIR_NEEDS = "Switch Bluetooth on and allow Nearby devices, then unpair: only then can the pairing go from the phone's Bluetooth settings too."
 
     // Why Android's chooser gave no X1: its own reason, some of them codes such as "discovery_timeout".

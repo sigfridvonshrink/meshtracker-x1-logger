@@ -4,11 +4,13 @@ package io.github.sigfridvonshrink.meshtrackerx1sync
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.companion.AssociationInfo
 import android.companion.CompanionDeviceManager
 import android.companion.ObservingDevicePresenceRequest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 
 // Android's watching for the X1, begun at the pairing, begun anew (RUL-watching_again_after_90_s, RUL-watching_again_in_download_job, RUL-watching_again_at_app_open): 90 s after each window, in each download job, and
 // when the app opens if none worked for 6 h. Android then starts its own scan again, which may have ended without a word.
@@ -35,19 +37,39 @@ object Watch {
         Store(c).watched(0, 0)
     }
 
+    // Android 16 is asked by the pairing, Android 13 to 15 by the X1's address (RUL-watching_asked_by_address_before_16).
+    fun observe(cdm: CompanionDeviceManager, a: AssociationInfo) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            cdm.startObservingDevicePresence(ObservingDevicePresenceRequest.Builder().setAssociationId(a.id).build())
+        } else {
+            @Suppress("DEPRECATION")
+            cdm.startObservingDevicePresence(address(a))
+        }
+    }
+
+    fun unobserve(cdm: CompanionDeviceManager, a: AssociationInfo) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            cdm.stopObservingDevicePresence(ObservingDevicePresenceRequest.Builder().setAssociationId(a.id).build())
+        } else {
+            @Suppress("DEPRECATION")
+            cdm.stopObservingDevicePresence(address(a))
+        }
+    }
+
+    private fun address(a: AssociationInfo) = a.deviceMacAddress?.toString()?.uppercase() ?: throw IllegalStateException("a pairing without an address")
+
     @Synchronized
     fun again(c: Context) {
         val cdm = c.getSystemService(CompanionDeviceManager::class.java)
-        val ids = cdm.myAssociations.map { it.id }
-        if (ids.isEmpty()) return
+        val all = cdm.myAssociations
+        if (all.isEmpty()) return
         val now = System.currentTimeMillis()
-        if (ids.any { mustWait(now, Store.ofPairing(c, it).lastSeenMillis, PushService.pushing) }) return later(c)
+        if (all.any { mustWait(now, Store.ofPairing(c, it.id).lastSeenMillis, PushService.pushing) }) return later(c)
         var ok = true
-        for (id in ids) {
-            val request = ObservingDevicePresenceRequest.Builder().setAssociationId(id).build()
-            try { cdm.stopObservingDevicePresence(request) } catch (_: Exception) {}
+        for (a in all) {
+            try { unobserve(cdm, a) } catch (_: Exception) {}
             // Whatever became of the stop: watching already, Android does nothing.
-            try { cdm.startObservingDevicePresence(request) } catch (_: Exception) { ok = false }
+            try { observe(cdm, a) } catch (_: Exception) { ok = false }
         }
         val store = Store(c)
         if (ok) return store.watched(now, 0)

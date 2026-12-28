@@ -13,10 +13,10 @@ android {
     buildToolsVersion = "36.1.0"
     defaultConfig {
         applicationId = "io.github.sigfridvonshrink.meshtrackerx1sync"
-        minSdk = 36 // Android 16: the companion-device presence API
+        minSdk = 33 // Android 13: the companion-device service knows a pairing by its number (RUL-app_android_13_or_higher)
         targetSdk = 36
-        versionCode = 18
-        versionName = "2.0.4"
+        versionCode = 19
+        versionName = "2.0.5"
     }
     // A release's own key, from the environment (.github/workflows/release.yml); without it the computer's test key, so that anybody's
     // build can be installed.
@@ -34,6 +34,10 @@ android {
     buildTypes {
         release {
             signingConfig = releaseKey
+            // Only the code and the resources the app uses: without it the libraries come whole, about ten times the size.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // No note of the checkout in the file: it would be another on another machine.
             vcsInfo { include = false }
         }

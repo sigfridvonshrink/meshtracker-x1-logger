@@ -31,7 +31,7 @@ It suits you if you want:
 4. **A phone left alone.** The phone does not record anything, so its battery is not spent on it.
 
 It does not suit you if you want the X1 on a mesh network: this firmware **replaces Meshtastic**, and the LoRa radio is put to
-sleep. You can go back to Meshtastic at any time. The app needs **Android 16 or higher**. There is no iPhone app, as I have no
+sleep. You can go back to Meshtastic at any time. The app needs **Android 13 or higher**. There is no iPhone app, as I have no
 device to build and test one on; [the sync protocol](docs/protocol.md) is written down in full, from the pairing to the last
 message, so anyone who wants to build one can.
 
@@ -111,7 +111,7 @@ of it, and each release's run can be read under *Actions*. So what you install i
 app's signing key is not in the source: it is a secret of the repository.
 
 **You need** a **SenseCAP MeshTracker X1** (Seeed Studio) and no other device, as the pins, the flash and the receiver are this one's; a computer with a USB port; and for the app a
-phone with **Android 16 or higher**.
+phone with **Android 13 or higher**.
 
 ## Build it yourself
 

@@ -21,7 +21,7 @@
 
 using namespace x1;
 
-static const char *const VERSION = "2.0.4";
+static const char *const VERSION = "2.0.5";
 
 // The clock of the loop and of the push, for every difference of times (push.h, core/signals.h LongClock). millis() is used
 // for one thing only, the battery log's seconds.

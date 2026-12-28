@@ -74,6 +74,27 @@ Android's companion-device service wakes the app (`CompanionDeviceManager`, pres
 starts the app when the X1 appears.
 :::
 
+:::{rul} The app runs on Android 13 or higher
+:id: RUL-app_android_13_or_higher
+:status: ruled
+:verify: device
+:tags: wake
+
+The app runs on Android 13 or higher: the oldest whose companion-device service knows a pairing by its number and tells
+the app when the X1 appears.
+:::
+
+:::{rul} Android 13 to 15 are asked to watch by the X1's address
+:id: RUL-watching_asked_by_address_before_16
+:status: ruled
+:verify: device
+:tags: wake
+
+Android 16 or higher is asked to watch for the X1 by the pairing, and tells its appearing as a presence event. Android 13
+to 15 have not that form: they are asked by the X1's address, and tell its appearing in their own older call. What the app
+does at an appearing, and when it asks again, is the same on all of them.
+:::
+
 :::{rul} The app needs no lasting notification to be woken
 :id: RUL-no_lasting_notification
 :status: ruled
@@ -135,6 +156,20 @@ tells every advertisement.
 
 The fallback scan is started at boot, whenever the app opens and in each download job, since a reboot or Bluetooth switched off
 ends it; not again within a minute of a start that worked.
+:::
+
+:::{rul} The app goes by Bluetooth Low Energy, not by the Bluetooth switch
+:id: RUL-app_goes_by_low_energy_not_switch
+:status: ruled
+:verify: required
+:tags: wake
+
+With the phone's Bluetooth switched off, Android may keep its low-energy side running for its own scanning; the X1 is then
+seen and synced as with the switch on. So the app goes by whether Bluetooth Low Energy can be used, not by the switch: its
+scans are tried, the pairing's state is read, and nothing is said to be off. Android may refuse the app's own scans in that
+state and still watch for the X1 itself: nothing is said then either. With both off, the screen says that background
+wake-up is off. Only the unpairing on Android 16 or higher asks for the switch itself
+({need}`RUL-app_unpairing_removes_bond`).
 :::
 
 :::{rul} Whichever wake comes first starts the push
@@ -2086,9 +2121,20 @@ Unpairing from the ⋮ menu asks first, saying what is forgotten and what stays;
 :tags: app_pairing
 :aliases: XP-18
 
-Unpairing in the app also removes Android's bond with the X1: one step, none left in the phone's Bluetooth settings. With
-Bluetooth off or Nearby devices not allowed Android cannot remove its bond, so the app does not unpair and says what it
-needs.
+On Android 16 or higher, unpairing in the app also removes Android's bond with the X1: one step, none left in the phone's
+Bluetooth settings. With Bluetooth off or Nearby devices not allowed Android cannot remove its bond, so the app does not
+unpair and says what it needs.
+:::
+
+:::{rul} Before Android 16 the app says to forget the X1 in the phone's Bluetooth settings
+:id: RUL-app_unpairing_bond_before_16
+:status: ruled
+:verify: device
+:tags: app_pairing
+
+Before Android 16 an app cannot remove Android's bond. Unpairing there needs neither Bluetooth on nor Nearby devices; the
+question before it says that the X1 stays in the phone's Bluetooth settings, and a line after it, shown for a few seconds
+as any other, says to forget it there.
 :::
 
 :::{con} After an unpairing the X1 keeps its own bond

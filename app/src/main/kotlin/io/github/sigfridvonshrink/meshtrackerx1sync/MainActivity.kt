@@ -11,7 +11,6 @@ import android.companion.AssociationInfo
 import android.companion.AssociationRequest
 import android.companion.BluetoothLeDeviceFilter
 import android.companion.CompanionDeviceManager
-import android.companion.ObservingDevicePresenceRequest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -19,6 +18,7 @@ import android.content.IntentFilter
 import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.ParcelUuid
 import android.provider.Settings
@@ -75,11 +75,12 @@ class MainActivity : ComponentActivity() {
                 says = Session.says,
                 onSaid = { if (Session.says == it) Session.says = null },
                 refresh = {
-                    // Bluetooth switched off ends both scans, whatever was started before: on again, both are started again (RUL-open_app_scans, RUL-fallback_scan_started_again).
-                    val on = bluetoothOn()
-                    if (on != bluetoothWasOn) {
-                        bluetoothWasOn = on
-                        if (on) { scan = Scan.restart(this); Scan.startFast(this) } else scan = "Bluetooth off"
+                    // Bluetooth switched off or on may end both scans, whatever was started before: while the X1 can still be reached, both are
+                    // started again (RUL-open_app_scans, RUL-fallback_scan_started_again, RUL-app_goes_by_low_energy_not_switch).
+                    val radio = Scan.radio(this)
+                    if (radio != radioWas) {
+                        radioWas = radio
+                        if (radio.reachesX1) { scan = Scan.restart(this); Scan.startFast(this) } else scan = "Bluetooth off"
                     } else if (scan == "Bluetooth off") scan = Scan.start(this)
                     tick++
                 },
@@ -110,12 +111,11 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private var bluetoothWasOn = false
-    private fun bluetoothOn() = try { getSystemService(android.bluetooth.BluetoothManager::class.java).adapter?.isEnabled == true } catch (_: Exception) { false }
+    private var radioWas = Radio.OFF
 
     override fun onResume() {
         super.onResume()
-        bluetoothWasOn = bluetoothOn()
+        radioWas = Scan.radio(this)
         scan = Scan.start(this) // ended by a reboot or Bluetooth switched off: started again whenever the app opens
         Scan.startFast(this)
         if (Watch.due(System.currentTimeMillis(), Store(this).watchedMillis)) Watch.again(this)
@@ -170,7 +170,7 @@ class MainActivity : ComponentActivity() {
         val a = cdm.myAssociations.firstOrNull()
         val adapter = getSystemService(BluetoothManager::class.java).adapter
         val nearby = granted(Manifest.permission.BLUETOOTH_CONNECT)
-        val on = adapter?.isEnabled == true
+        val on = Scan.radio(this).reachesX1 // the bond can be read with the switch off too, while the low-energy side runs
         val bonded = try {
             nearby && on && a?.deviceMacAddress?.let { adapter.getRemoteDevice(it.toString().uppercase()).bondState } == BluetoothDevice.BOND_BONDED
         } catch (_: SecurityException) {
@@ -295,7 +295,7 @@ class MainActivity : ComponentActivity() {
             override fun onAssociationCreated(info: AssociationInfo) {
                 Store.ofPairing(this@MainActivity, info.id) // its own data from here on (RUL-own_known_by_address)
                 try {
-                    cdm.startObservingDevicePresence(ObservingDevicePresenceRequest.Builder().setAssociationId(info.id).build())
+                    Watch.observe(cdm, info)
                 } catch (_: Exception) {
                 }
                 bond(info)
@@ -338,18 +338,19 @@ class MainActivity : ComponentActivity() {
     private fun unpair() {
         // Android removes its own bond only with Bluetooth on and Nearby devices allowed; without them the bond would stay in
         // the phone's Bluetooth settings, with nothing left in the app to remove it by (RUL-app_unpairing_removes_bond).
-        if (!bluetoothOn() || !granted(Manifest.permission.BLUETOOTH_CONNECT)) {
+        if (Words.REMOVES_BOND && (Scan.radio(this) != Radio.ON || !granted(Manifest.permission.BLUETOOTH_CONNECT))) {
             Session.says = Says(Words.UNPAIR_NEEDS)
             return
         }
         for (a in cdm.myAssociations) {
             try {
-                cdm.stopObservingDevicePresence(ObservingDevicePresenceRequest.Builder().setAssociationId(a.id).build())
+                Watch.unobserve(cdm, a)
             } catch (_: Exception) {
             }
             // Android's bond goes too (RUL-app_unpairing_removes_bond), while the association still names the X1: one unpair, not a second
-            // in Bluetooth settings. False when there was no bond left to remove.
-            try {
+            // in Bluetooth settings. False when there was no bond left to remove. Before Android 16 an app cannot remove a bond
+            // (RUL-app_unpairing_bond_before_16).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) try {
                 cdm.removeBond(a.id)
             } catch (_: Exception) {
             }
@@ -365,6 +366,7 @@ class MainActivity : ComponentActivity() {
         val store = Store(this)
         ChargeFlow.unpaired(this, store)
         store.forgetX1()
+        if (!Words.REMOVES_BOND) Session.says = Says(Words.UNPAIR_FORGET)
         tick++
     }
 

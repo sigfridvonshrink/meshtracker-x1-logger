@@ -13,6 +13,7 @@
     <!-- the push, in a short foreground service (RUL-push_in_foreground_service) -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- asked for by Android 14 or higher -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- the processor kept awake while it runs: the X1 waits 60 s at most -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />

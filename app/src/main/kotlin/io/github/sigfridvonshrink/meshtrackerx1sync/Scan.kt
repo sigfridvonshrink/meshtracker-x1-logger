@@ -43,11 +43,19 @@ object Scan {
     // Bluetooth was switched off and on: the scan it ended is started again, whenever the last start was.
     fun restart(c: Context): String { lastAnswer = ""; return start(c) }
 
+    // Android gives a scanner while the low-energy side runs, the switch on or off, and none otherwise.
+    fun radio(c: Context): Radio = try {
+        val a = c.getSystemService(BluetoothManager::class.java).adapter
+        Radio.of(a?.isEnabled == true, a?.bluetoothLeScanner != null)
+    } catch (_: Exception) {
+        Radio.OFF
+    }
+
     @SuppressLint("MissingPermission")
     private fun startNow(c: Context): String {
         if (c.getSystemService(CompanionDeviceManager::class.java).myAssociations.isEmpty()) return "not paired"
         if (c.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) return "no scan permission"
-        val scanner = c.getSystemService(BluetoothManager::class.java).adapter?.takeIf { it.isEnabled }?.bluetoothLeScanner
+        val scanner = c.getSystemService(BluetoothManager::class.java).adapter?.bluetoothLeScanner
             ?: return "Bluetooth off"
         val filters = listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(X1.SERVICE)).build())
         val pi = intent(c)
@@ -59,7 +67,8 @@ object Scan {
             val r = try { scanner.startScan(filters, settings, pi) } catch (e: Exception) { -1 }
             if (r == 0) return if (type == ScanSettings.CALLBACK_TYPE_ALL_MATCHES) "on, every advertisement" else "on"
         }
-        return "refused by Android"
+        // With the switch off Android may refuse an app's scan and still watch for the X1 itself (RUL-app_goes_by_low_energy_not_switch).
+        return if (radio(c) == Radio.LOW_ENERGY) "low energy only" else "refused by Android"
     }
 
     @SuppressLint("MissingPermission")
@@ -75,7 +84,7 @@ object Scan {
     fun startFast(c: Context) {
         stopFast(c)
         if (c.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) return
-        val scanner = c.getSystemService(BluetoothManager::class.java).adapter?.takeIf { it.isEnabled }?.bluetoothLeScanner ?: return
+        val scanner = c.getSystemService(BluetoothManager::class.java).adapter?.bluetoothLeScanner ?: return
         val app = c.applicationContext
         val cb = object : ScanCallback() {
             override fun onScanResult(type: Int, r: ScanResult) = found(app, listOf(r), PushService.BY_OPEN_APP)
@@ -104,7 +113,7 @@ object Scan {
     @SuppressLint("MissingPermission")
     suspend fun windowAfter(c: Context, address: String, hungUpAt: Long): Boolean {
         if (c.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) return false
-        val scanner = c.getSystemService(BluetoothManager::class.java).adapter?.takeIf { it.isEnabled }?.bluetoothLeScanner ?: return false
+        val scanner = c.getSystemService(BluetoothManager::class.java).adapter?.bluetoothLeScanner ?: return false
         val seen = CompletableDeferred<Boolean>()
         val cb = object : ScanCallback() {
             override fun onScanResult(type: Int, r: ScanResult) {

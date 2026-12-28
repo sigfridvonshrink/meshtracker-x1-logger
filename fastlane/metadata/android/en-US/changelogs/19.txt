@@ -1,0 +1,5 @@
+The app now runs on Android 13 or higher. Before Android 16 it tells you that it cannot remove the X1 from the phone's Bluetooth settings at an unpairing.
+The app's file is now pruned of unused library components: 2.5 MB.
+With the phone's Bluetooth switched off, the app no longer says that background wake-up is off even though Android still syncs the X1.
+Pairing: the PIN may be asked in a notification, and a phone paired before must be unpaired first.
+The firmware only changed its version.

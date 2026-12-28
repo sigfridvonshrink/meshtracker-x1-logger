@@ -1,6 +1,6 @@
 # The manual
 
-For the SenseCAP MeshTracker X1 with this firmware, and the app **MeshTracker X1 Sync** (**X1 Sync** under its icon), release 2.0.4.
+For the SenseCAP MeshTracker X1 with this firmware, and the app **MeshTracker X1 Sync** (**X1 Sync** under its icon), release 2.0.5.
 
 - [Installing](#installing)
 - [Everyday use](#everyday-use)
@@ -63,7 +63,11 @@ Then open the app. Its **Set-up card** lists what it still needs, and goes away 
 ### 3. Pairing
 
 1. Plug the X1 into the computer. On its drive, `X1 LOGGER`, an empty file has the PIN in its name: `X1_PIN_` and six digits.
-2. Double-click the X1's button, tap **Pair** in the app, choose the X1, and type the PIN when Android asks.
+2. Double-click the X1's button, tap **Pair** in the app, choose the X1, and type the PIN when Android asks. Some phones ask in a
+   notification, not in a window: if nothing appears, pull the notifications down.
+
+**Unpair the X1 on a phone paired before, first**: the X1 talks to one phone at a time, and that one answers the double click first, so the
+new phone never gets to ask for the PIN. Switching its Bluetooth off is not enough: Android may go on answering.
 
 The PIN is new at every start of the X1 and after every pairing tried. After a wrong one, read it again: the file's name has changed. The
 first sync follows at once.
@@ -275,7 +279,8 @@ Plugged into a computer, the X1 shows a drive named `X1 LOGGER`. It can be read 
 ### A new phone, or the app installed again
 
 1. On the old phone: ⋮ → **Export all battery logs**, and keep the file as it is. A file saved again by a spreadsheet may be refused.
-2. On the new one: install the app, pair the X1 with its PIN, then ⋮ → **Load battery logs**.
+2. On the old phone: ⋮ → **Unpair the X1**, so that it does not answer the X1 [while the new one pairs](#3-pairing).
+3. On the new one: install the app, pair the X1 with its PIN, then ⋮ → **Load battery logs**.
 
 The file holds the battery logs of **every X1** the phone was ever paired with, so all that the app has learnt about their batteries comes back: the hours of
 logging, the charging curve, the health and how it aged. The pairing, the list of charges, the sync log, the nag and the morning start are not in it: set the last two again. The X1 keeps **one** phone: the new one
@@ -283,7 +288,7 @@ replaces the old.
 
 ### A second X1
 
-⋮ → **Unpair the X1**, then pair the other. The app keeps the data of each X1 apart, and finds the first one's again when you pair it back.
+⋮ → **Unpair the X1**, then pair the other. Before Android 16 the app cannot take the X1 out of the phone's Bluetooth settings: it says so, and you forget it there yourself. The app keeps the data of each X1 apart, and finds the first one's again when you pair it back.
 
 ### New firmware
 
@@ -308,6 +313,8 @@ The same way, with Meshtastic's own `.uf2` for the X1. Copy the tracks off first
 | **"The X1's firmware is too old"** or **"This app is too old"** | update the one it names to the [latest release](https://github.com/sigfridvonshrink/meshtracker-x1-logger/releases/latest) |
 | **"The X1 refused the sync"** | double-click it to try again |
 | **The PIN is refused** | read it again from the drive: it changes after every try |
+| **Android never asks for the PIN** | look in the notifications: some phones ask there. If another phone is paired with the X1 and near, unpair it there |
+| **No sync after a *Force stop*** of the app in Android's settings | open the app once: Android starts nothing of a stopped app until you do. Swiping the app away is not that, and does no harm |
 | **It beeps every second** and flashes red | the track cannot be written. Switch it off and on. If it comes back, the X1's memory is failing: copy the tracks off |
 | **It does not react at all** | wait a minute: a watchdog restarts it by itself, and a track goes on in a new file. Then hold the button 3 s |
 | **It still does not react** | hold the button with the cable in until the light is white, for up to a minute, and flash the firmware again. The tracks stay |
